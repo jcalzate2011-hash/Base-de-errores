@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consola de Errores - Sensi</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            color: #58a6ff;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            background-color: #0d1117;
+            color: #7ee787;
+            border: 1px solid #30363d;
+            border-radius: 5px;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #238636;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin-top: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #2ea043;
+        }
+        #console {
+            margin-top: 20px;
+            background-color: #000;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            min-height: 100px;
+            border-left: 4px solid #58a6ff;
+            white-space: pre-wrap;
+            font-size: 14px;
+        }
+        .error { color: #ff7b72; }
+        .success { color: #7ee787; }
+        .info { color: #79c0ff; }
+    </style>
+</head>
+<body>
+
+    <h1>💻 Laboratorio de Errores</h1>
+    <p>Escribe código JavaScript abajo para ver cómo reacciona o provoca errores a propósito.</p>
+
+    <div class="container">
+        <textarea id="codeInput">
+// Prueba a borrar algo aquí para ver un error:
+// console.log("Hola mundo");
+// let numero = 5;
+// console.log(numero.toUpperCase());
+        </textarea>
+        <br>
+        <button onclick="ejecutarCodigo()">▶ Ejecutar Código</button>
+
+        <div id="console">
+            <span class="info">> Esperando código...</span>
+        </div>
+    </div>
+
+    <script>
+        function ejecutarCodigo() {
+            const code = document.getElementById('codeInput').value;
+            const consoleDiv = document.getElementById('console');
+            consoleDiv.innerHTML = ''; // Limpiar consola
+
+            // Guardamos el console.log original
+            const originalLog = console.log;
+            const originalError = console.error;
+
+            // Interceptamos console.log para mostrarlo en la página
+            console.log = function(...args) {
+                consoleDiv.innerHTML += `<div class="success">> ${args.join(' ')}</div>`;
+                originalLog.apply(console, args);
+            };
+
+            // Interceptamos console.error
+            console.error = function(...args) {
+                consoleDiv.innerHTML += `<div class="error">> ERROR: ${args.join(' ')}</div>`;
+                originalError.apply(console, args);
+            };
+
+            try {
+                // Ejecutamos el código del usuario de forma segura
+                const funcion = new Function(code);
+                funcion();
+                consoleDiv.innerHTML += `<div class="info">> Código ejecutado con éxito.</div>`;
+            } catch (error) {
+                // Si hay un error, lo mostramos en rojo
+                consoleDiv.innerHTML += `<div class="error">> ¡CRASH! Error detectado:<br>${error.name}: ${error.message}</div>`;
+            } finally {
+                // Restauramos la consola original
+                console.log = originalLog;
+                console.error = originalError;
+            }
+        }
+    </script>
+
+</body>
+  </html>
